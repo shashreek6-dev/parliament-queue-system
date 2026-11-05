@@ -2,7 +2,7 @@
    Queue and floor management system for the House of Representatives.
 
    ## Team
-   Team members: TBD
+   Team members: Account B (member and staff screens), Shashreek (backend)
 
    ## Branch policy
    - No direct pushes to main.
