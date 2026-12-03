@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiUrl } from '../api';
 import { socket } from '../socket';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageToggle from './LanguageToggle';
@@ -46,7 +47,7 @@ export default function PresidingConsole() {
 
     const fetchSpeakerStats = async () => {
         try {
-            const res = await fetch('/api/speaker-stats');
+            const res = await fetch(apiUrl('/api/speaker-stats'));
             if (res.ok) {
                 const data = await res.json();
                 setSpeakerStats(data);
@@ -58,7 +59,7 @@ export default function PresidingConsole() {
 
     const fetchDirectory = async () => {
         try {
-            const res = await fetch('/api/permanent-members');
+            const res = await fetch(apiUrl('/api/permanent-members'));
             if (res.ok) {
                 const data = await res.json();
                 setDirectoryMembers(data);
@@ -77,7 +78,7 @@ export default function PresidingConsole() {
 
     const handleSignOut = async () => {
         try {
-            await fetch('/api/logout-clear-session', { method: 'POST' });
+            await fetch(apiUrl('/api/logout-clear-session'), { method: 'POST' });
         } catch (err) {
             console.error('Failed to purge session on logout:', err);
         } finally {

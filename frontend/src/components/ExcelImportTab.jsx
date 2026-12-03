@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { apiUrl } from '../api';
 import { useLanguage } from '../context/LanguageContext';
 import * as XLSX from 'xlsx';
 
@@ -14,7 +15,7 @@ export default function ExcelImportTab({ onImportSuccess }) {
 
     const fetchImportedSpeakers = async () => {
         try {
-            const res = await fetch('/api/imported-speakers');
+            const res = await fetch(apiUrl('/api/imported-speakers'));
             if (res.ok) {
                 const data = await res.json();
                 setSpeakersList(data);
@@ -97,7 +98,7 @@ export default function ExcelImportTab({ onImportSuccess }) {
         setMessage(null);
 
         try {
-            const res = await fetch('/api/import-roster-json', {
+            const res = await fetch(apiUrl('/api/import-roster-json'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ records: stagedRows })
@@ -124,7 +125,7 @@ export default function ExcelImportTab({ onImportSuccess }) {
     const handleClearRoster = async () => {
         if (!window.confirm('Are you sure you want to clear all imported speakers from the system?')) return;
         try {
-            const res = await fetch('/api/imported-speakers', { method: 'DELETE' });
+            const res = await fetch(apiUrl('/api/imported-speakers'), { method: 'DELETE' });
             if (res.ok) {
                 setSpeakersList([]);
                 setMessage({ type: 'success', text: 'All active imported records cleared from the system.' });

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiUrl } from '../api';
 import { socket } from '../socket';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -8,19 +9,10 @@ export default function SpeakingAnalyticsTab() {
     const [loading, setLoading] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
-    const getApiBase = () => {
-        if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL; if (typeof window === 'undefined') return 'http://localhost:3000';
-        const host = window.location.hostname;
-        if (host.includes('devtunnels.ms')) {
-            return window.location.origin.replace('-5173.', '-3000.');
-        }
-        return `http://${host}:3000`;
-    };
-
     const fetchStats = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await fetch(`${getApiBase()}/api/speaker-stats`);
+            const res = await fetch(apiUrl('/api/speaker-stats'));
             if (res.ok) {
                 const data = await res.json();
                 setStats(Array.isArray(data) ? data : []);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiUrl } from '../api';
 import { socket, getEstimatedServerNow } from '../socket';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageToggle from './LanguageToggle';
@@ -33,19 +34,10 @@ export default function HeadConsole() {
     const [statsLoading, setStatsLoading] = useState(false);
     const [searchStats, setSearchStats] = useState('');
 
-    const getApiBase = () => {
-        if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL; if (typeof window === 'undefined') return 'http://localhost:3000';
-        const host = window.location.hostname;
-        if (host.includes('devtunnels.ms')) {
-            return window.location.origin.replace('-5173.', '-3000.');
-        }
-        return `http://${host}:3000`;
-    };
-
     const fetchSpeakerStats = useCallback(async () => {
         setStatsLoading(true);
         try {
-            const res = await fetch(`${getApiBase()}/api/speaker-stats`);
+            const res = await fetch(apiUrl('/api/speaker-stats'));
             if (res.ok) {
                 const data = await res.json();
                 setSpeakerStats(Array.isArray(data) ? data : []);
@@ -131,7 +123,7 @@ export default function HeadConsole() {
 
     const handleSignOut = async () => {
         try {
-            await fetch(`${getApiBase()}/api/logout-clear-session`, { method: 'POST' });
+            await fetch(apiUrl('/api/logout-clear-session'), { method: 'POST' });
         } catch (e) {
             console.error('Logout error:', e);
         }

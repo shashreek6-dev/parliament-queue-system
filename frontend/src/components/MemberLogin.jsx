@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
+import { apiUrl } from '../api';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageToggle from './LanguageToggle';
 
@@ -16,15 +17,6 @@ export default function MemberLogin() {
     const [errorMsg, setErrorMsg] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
-    const getApiBase = () => {
-        if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL; if (typeof window === 'undefined') return 'http://localhost:3000';
-        const host = window.location.hostname;
-        if (host.includes('devtunnels.ms')) {
-            return window.location.origin.replace('-5173.', '-3000.');
-        }
-        return `http://${host}:3000`;
-    };
-
     const handleMemberIdLogin = async (e) => {
         e.preventDefault();
         setErrorMsg('');
@@ -36,7 +28,7 @@ export default function MemberLogin() {
         setIsLoading(true);
 
         try {
-            const res = await fetch(`${getApiBase()}/api/speaker-id-login`, {
+            const res = await fetch(apiUrl('/api/speaker-id-login'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ uniqueId: memberId.trim() })
@@ -62,13 +54,13 @@ export default function MemberLogin() {
         setIsLoading(true);
 
         try {
-            const optRes = await fetch(`${getApiBase()}/api/auth-options`);
+            const optRes = await fetch(apiUrl('/api/auth-options'));
             if (!optRes.ok) throw new Error('Failed to retrieve authentication challenge.');
             const options = await optRes.json();
 
             const authResp = await startAuthentication(options);
 
-            const verifyRes = await fetch(`${getApiBase()}/api/verify-auth`, {
+            const verifyRes = await fetch(apiUrl('/api/verify-auth'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(authResp)
@@ -100,7 +92,7 @@ export default function MemberLogin() {
         setIsLoading(true);
 
         try {
-            const optRes = await fetch(`${getApiBase()}/api/register-options`, {
+            const optRes = await fetch(apiUrl('/api/register-options'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: bioName.trim(), position: bioPosition.trim() })
@@ -111,7 +103,7 @@ export default function MemberLogin() {
 
             const regResp = await startRegistration(options);
 
-            const verifyRes = await fetch(`${getApiBase()}/api/verify-registration`, {
+            const verifyRes = await fetch(apiUrl('/api/verify-registration'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ body: regResp })

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import * as XLSX from 'xlsx';
+import { apiUrl } from '../api';
 import { socket } from '../socket';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -26,19 +27,10 @@ export default function MemberDirectoryTab() {
         topic_ne: ''
     });
 
-    const getApiBase = () => {
-        if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL; if (typeof window === 'undefined') return 'http://localhost:3000';
-        const host = window.location.hostname;
-        if (host.includes('devtunnels.ms')) {
-            return window.location.origin.replace('-5173.', '-3000.');
-        }
-        return `http://${host}:3000`;
-    };
-
     const fetchDirectory = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await fetch(`${getApiBase()}/api/permanent-members`);
+            const res = await fetch(apiUrl('/api/permanent-members'));
             if (res.ok) {
                 const data = await res.json();
                 setMembers(Array.isArray(data) ? data : []);
@@ -68,7 +60,7 @@ export default function MemberDirectoryTab() {
         formDataObj.append('file', file);
 
         try {
-            const res = await fetch(`${getApiBase()}/api/import-permanent-members`, {
+            const res = await fetch(apiUrl('/api/import-permanent-members'), {
                 method: 'POST',
                 body: formDataObj
             });
@@ -156,8 +148,8 @@ export default function MemberDirectoryTab() {
     const handleFormSubmit = async (e) => {
         e.preventDefault();
         const url = editingMember
-            ? `${getApiBase()}/api/permanent-members/${editingMember.id || editingMember.unique_id}`
-            : `${getApiBase()}/api/permanent-members`;
+            ? apiUrl(`/api/permanent-members/${editingMember.id || editingMember.unique_id}`)
+            : apiUrl('/api/permanent-members');
 
         const method = editingMember ? 'PUT' : 'POST';
 
@@ -184,7 +176,7 @@ export default function MemberDirectoryTab() {
     const handleDelete = async (id, name) => {
         if (!window.confirm(`Are you sure you want to remove "${name}" from permanent directory?`)) return;
         try {
-            const res = await fetch(`${getApiBase()}/api/permanent-members/${id}`, { method: 'DELETE' });
+            const res = await fetch(apiUrl(`/api/permanent-members/${id}`), { method: 'DELETE' });
             if (res.ok) {
                 fetchDirectory();
             } else {

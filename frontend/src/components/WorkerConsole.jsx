@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { apiUrl } from '../api';
 import { socket } from '../socket';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageToggle from './LanguageToggle';
@@ -32,18 +33,9 @@ export default function WorkerConsole() {
     const [secsInput, setSecsInput] = useState(0);
     const [timeSaveStatus, setTimeSaveStatus] = useState('');
 
-    const getApiBase = () => {
-        if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL; if (typeof window === 'undefined') return 'http://localhost:3000';
-        const host = window.location.hostname;
-        if (host.includes('devtunnels.ms')) {
-            return window.location.origin.replace('-5173.', '-3000.');
-        }
-        return `http://${host}:3000`;
-    };
-
     const fetchDirectory = useCallback(async () => {
         try {
-            const res = await fetch(`${getApiBase()}/api/permanent-members`);
+            const res = await fetch(apiUrl('/api/permanent-members'));
             if (res.ok) {
                 const data = await res.json();
                 setDirectoryMembers(Array.isArray(data) ? data : []);
@@ -92,7 +84,7 @@ export default function WorkerConsole() {
 
         const timer = setTimeout(async () => {
             try {
-                const res = await fetch(`${getApiBase()}/api/translate`, {
+                const res = await fetch(apiUrl('/api/translate'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ text: topicInput.trim() })
@@ -129,7 +121,7 @@ export default function WorkerConsole() {
 
         if (!cleanTopicNe || cleanTopicNe === 'सदन वक्तव्य' || cleanTopicNe === 'सदनको वक्तव्य') {
             try {
-                const res = await fetch(`${getApiBase()}/api/translate`, {
+                const res = await fetch(apiUrl('/api/translate'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ text: cleanTopic })

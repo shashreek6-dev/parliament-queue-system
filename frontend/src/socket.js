@@ -1,12 +1,27 @@
 import { io } from 'socket.io-client';
 
 const getBackendUrl = () => {
-    if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL; if (typeof window === 'undefined') return 'http://localhost:3000';
-    const host = window.location.hostname;
-    if (host.includes('devtunnels.ms')) {
-        return window.location.origin.replace('-5173.', '-3000.');
+    const envUrl = import.meta.env.VITE_API_URL?.trim();
+    if (envUrl) {
+        return envUrl.replace(/\/+$/, '');
     }
-    return `http://${host}:3000`;
+
+    if (typeof window === 'undefined') {
+        return 'http://localhost:3000';
+    }
+
+    const { hostname, origin } = window.location;
+
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        return 'http://localhost:3000';
+    }
+
+    if (hostname.includes('devtunnels.ms')) {
+        return origin.replace('-5173.', '-3000.');
+    }
+
+    // Safe production fallback if VITE_API_URL is omitted
+    return 'https://api.shashreek.com.np';
 };
 
 export const socket = io(getBackendUrl(), {
